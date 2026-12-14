@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('收到的认领申请')}"></head>
+<body>
+<section th:replace="~{fragments/layout :: navbar('received')}"></section>
+
+<main class="container page">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">收到的认领申请</h1>
+            <p class="page-subtitle">别人对你发布的信息提交的申请，通过后信息状态自动变为「已认领」</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/my/items}">我的发布</a>
+    </div>
+
+    <section class="panel" th:if="${!#lists.isEmpty(page.content)}">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>物品信息</th>
+                    <th>申请人</th>
+                    <th>申请说明</th>
+                    <th>状态</th>
+                    <th>提交时间</th>
+                    <th style="width:170px;">处理</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${page.content}">
+                    <td>
+                        <a class="cell-title" th:href="@{/items/{id}(id=${c.item.id})}" th:text="${c.item.title}">标题</a>
+                    </td>
+                    <td>
+                        <div th:text="${c.applicant.realName}">姓名</div>
+                        <div class="muted small" th:text="${c.applicant.phone}">电话</div>
+                    </td>
+                    <td th:text="${c.message}">说明</td>
+                    <td>
+                        <span class="badge" th:classappend="|status-${c.status.code}|" th:text="${c.status.label}">状态</span>
+                    </td>
+                    <td th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm')}">时间</td>
+                    <td>
+                        <div class="td-actions" th:if="${c.pending}">
+                            <form th:action="@{/claims/{id}/handle(id=${c.id})}" method="post">
+                                <input type="hidden" name="approve" value="true"/>
+                                <input type="hidden" name="itemId" th:value="${c.item.id}"/>
+                                <button class="btn btn-success btn-icon" type="submit">通过</button>
+                            </form>
+                            <form th:action="@{/claims/{id}/handle(id=${c.id})}" method="post">
+                                <input type="hidden" name="approve" value="false"/>
+                                <input type="hidden" name="itemId" th:value="${c.item.id}"/>
+                                <button class="btn btn-danger btn-icon" type="submit">拒绝</button>
+                            </form>
+                        </div>
+                        <span class="muted small" th:unless="${c.pending}"
+                              th:text="${c.handledAt != null ? #temporals.format(c.handledAt, 'yyyy-MM-dd HH:mm') + ' 已处理' : '已处理'}">已处理</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" th:if="${#lists.isEmpty(page.content)}">
+        <div class="card-body empty">
+            <div class="empty-icon">📨</div>
+            <p>暂时没有收到认领申请</p>
+        </div>
+    </section>
+
+    <nav class="pagination" th:if="${page.totalPages > 1}"
+         th:with="cur=${page.number + 1}, s=${page.number + 1 - 2 < 1 ? 1 : page.number + 1 - 2},
+                  e=${page.number + 1 + 2 > page.totalPages ? page.totalPages : page.number + 1 + 2}">
+        <a th:if="${page.hasPrevious()}" th:href="@{/my/received(page=${page.number})}">上一页</a>
+        <span th:unless="${page.hasPrevious()}" class="disabled">上一页</span>
+        <a th:each="i : ${#numbers.sequence(s, e)}" th:text="${i}"
+           th:classappend="${i == cur ? 'current' : ''}" th:href="@{/my/received(page=${i})}">1</a>
+        <a th:if="${page.hasNext()}" th:href="@{/my/received(page=${page.number + 2})}">下一页</a>
+        <span th:unless="${page.hasNext()}" class="disabled">下一页</span>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

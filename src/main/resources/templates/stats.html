@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('数据统计')}"></head>
+<body>
+<section th:replace="~{fragments/layout :: navbar('stats')}"></section>
+
+<main class="container page">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">数据统计</h1>
+            <p class="page-subtitle">平台整体运营情况，数据实时来源于 MySQL 数据库</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/items}">查看全部信息</a>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-label">信息总数</div>
+            <div class="stat-value" th:text="${stats.totalItems}">0</div>
+            <div class="stat-hint">累计发布的失物招领信息</div>
+        </div>
+        <div class="stat-card teal">
+            <div class="stat-label">已成功认领</div>
+            <div class="stat-value" th:text="${stats.claimedCount}">0</div>
+            <div class="stat-hint" th:text="|认领率 ${stats.claimRate}%|">认领率 0%</div>
+        </div>
+        <div class="stat-card amber">
+            <div class="stat-label">待认领</div>
+            <div class="stat-value" th:text="${stats.publishedCount}">0</div>
+            <div class="stat-hint">仍在等待失主或认领人</div>
+        </div>
+        <div class="stat-card rose">
+            <div class="stat-label">待处理申请</div>
+            <div class="stat-value" th:text="${stats.pendingClaimCount}">0</div>
+            <div class="stat-hint" th:text="|平台注册用户 ${stats.userCount} 人|">平台注册用户 0 人</div>
+        </div>
+    </div>
+
+    <div class="chart-grid">
+        <section class="panel">
+            <div class="panel-head">
+                <span class="panel-title">按物品分类统计</span>
+                <span class="muted small">单位：条</span>
+            </div>
+            <div class="panel-body">
+                <div class="chart-list" th:if="${!#lists.isEmpty(stats.categoryStats)}">
+                    <div class="chart-row" th:each="s : ${stats.categoryStats}">
+                        <span class="chart-label" th:text="${s.label}">分类</span>
+                        <span class="chart-track">
+                            <span class="chart-bar" th:style="|width:${s.percent}%|"></span>
+                        </span>
+                        <span class="chart-count" th:text="${s.count}">0</span>
+                    </div>
+                </div>
+                <div class="empty" th:if="${#lists.isEmpty(stats.categoryStats)}">
+                    <p>暂无数据</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <span class="panel-title">按信息类型统计</span>
+                <span class="muted small">单位：条</span>
+            </div>
+            <div class="panel-body">
+                <div class="chart-list">
+                    <div class="chart-row" th:each="s : ${stats.typeStats}">
+                        <span class="chart-label" th:text="${s.label}">类型</span>
+                        <span class="chart-track">
+                            <span class="chart-bar" th:classappend="${s.cssClass}" th:style="|width:${s.percent}%|"></span>
+                        </span>
+                        <span class="chart-count" th:text="${s.count}">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <span class="panel-title">按状态统计</span>
+                <span class="muted small">单位：条</span>
+            </div>
+            <div class="panel-body">
+                <div class="chart-list">
+                    <div class="chart-row" th:each="s : ${stats.statusStats}">
+                        <span class="chart-label" th:text="${s.label}">状态</span>
+                        <span class="chart-track">
+                            <span class="chart-bar" th:classappend="${s.cssClass}" th:style="|width:${s.percent}%|"></span>
+                        </span>
+                        <span class="chart-count" th:text="${s.count}">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <span class="panel-title">数据概览</span>
+            </div>
+            <div class="panel-body">
+                <table class="data-table">
+                    <tbody>
+                    <tr>
+                        <th>寻物启事</th>
+                        <td th:text="|${stats.lostCount} 条|">0 条</td>
+                        <th>失物招领</th>
+                        <td th:text="|${stats.foundCount} 条|">0 条</td>
+                    </tr>
+                    <tr>
+                        <th>今日新增</th>
+                        <td th:text="|${stats.todayCount} 条|">0 条</td>
+                        <th>已关闭</th>
+                        <td th:text="|${stats.closedCount} 条|">0 条</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p class="muted small" style="margin-top:16px;">
+                    统计结果由 JPA 的 <code>group by</code> 查询直接聚合数据库中的数据得到。
+                </p>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

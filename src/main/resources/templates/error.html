@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Spring Boot 默认错误页面（BasicErrorController 渲染 templates/error.html）。
+  500 / 404 / 405 等容器级别错误都会走到这里。
+-->
+<head th:replace="~{fragments/layout :: head('出错了')}"></head>
+<body>
+<section th:replace="~{fragments/layout :: navbar('')}"></section>
+
+<main class="container">
+    <div class="error-wrap">
+        <div class="error-icon">🧩</div>
+        <h1 th:text="${status != null ? status + ' · ' + (error != null ? error : '请求出错') : '请求出错'}">请求出错</h1>
+        <p class="error-msg" th:text="${message != null and !message.isEmpty() ? message : '服务器处理请求时遇到了问题，请稍后再试。'}">
+            服务器处理请求时遇到了问题。
+        </p>
+        <div class="error-path" th:if="${path != null}" th:text="${path}">/path</div>
+        <div>
+            <a class="btn btn-primary" th:href="@{/}">返回首页</a>
+            <a class="btn btn-ghost" th:href="@{/items}">浏览失物招领</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+    session:
+      timeout: 60m
+      # 只用 Cookie 传递 SessionId，避免 URL 上出现 ;jsessionid=
+      tracking-modes: cookie
+
+spring:
+  application:
+    name: campus-lost-found
+
+  # ---------- 数据库连接（MySQL 8） ----------
+  datasource:
+    url: jdbc:mysql://localhost:3306/campus_lost_found?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+
+  # ---------- JPA / Hibernate ----------
+  jpa:
+    # 首次启动自动建表；也可先执行 sql/schema.sql 再运行项目
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  # ---------- Thymeleaf 模板 ----------
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+    mode: HTML
+    prefix: classpath:/templates/
+    suffix: .html
+
+  # ---------- 静态资源 ----------
+  web:
+    resources:
+      static-locations: classpath:/static/
+      cache:
+        period: 0
+
+logging:
+  level:
+    root: info
+    com.campus.lostfound: debug

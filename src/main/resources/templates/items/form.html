@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${form.id == null ? '发布信息' : '修改信息'})}"></head>
+<body>
+<section th:replace="~{fragments/layout :: navbar('items')}"></section>
+
+<main class="container page">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title" th:text="${form.id == null ? '发布失物招领信息' : '修改信息'}">发布失物招领信息</h1>
+            <p class="page-subtitle">请尽量填写准确的时间、地点和特征描述，方便失主与你联系</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/items}">返回列表</a>
+    </div>
+
+    <form class="panel" method="post" th:object="${form}"
+          th:action="${form.id == null} ? @{/items} : @{/items/{id}(id=${form.id})}">
+        <div class="panel-body">
+            <div class="field" th:classappend="${#fields.hasErrors('itemType')} ? 'has-error' : ''">
+                <label>信息类型 <span class="req">*</span></label>
+                <div class="radio-group">
+                    <label class="radio" th:each="t : ${itemTypes}">
+                        <input type="radio" th:field="*{itemType}" th:value="${t}"/>
+                        <span th:text="${t.label}">寻物启事</span>
+                    </label>
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('itemType')}" th:errors="*{itemType}">错误</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'has-error' : ''">
+                <label for="title">标题 <span class="req">*</span></label>
+                <input type="text" id="title" th:field="*{title}"
+                       placeholder="例如：图书馆三楼丢失一把黑色雨伞"/>
+                <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">错误</p>
+            </div>
+
+            <div class="form-grid">
+                <div class="field" th:classappend="${#fields.hasErrors('categoryId')} ? 'has-error' : ''">
+                    <label for="categoryId">物品分类 <span class="req">*</span></label>
+                    <select id="categoryId" th:field="*{categoryId}">
+                        <option value="">请选择分类</option>
+                        <option th:each="c : ${categories}" th:value="${c.id}"
+                                th:text="|${c.icon} ${c.name}|">分类</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">错误</p>
+                </div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('happenTime')} ? 'has-error' : ''">
+                    <label for="happenTime">丢失 / 拾取时间 <span class="req">*</span></label>
+                    <input type="datetime-local" id="happenTime" th:field="*{happenTime}"/>
+                    <p class="field-error" th:if="${#fields.hasErrors('happenTime')}" th:errors="*{happenTime}">错误</p>
+                </div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('location')} ? 'has-error' : ''">
+                    <label for="location">丢失 / 拾取地点 <span class="req">*</span></label>
+                    <input type="text" id="location" th:field="*{location}"
+                           placeholder="例如：图书馆三楼自习区 A 区"/>
+                    <p class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}">错误</p>
+                </div>
+
+                <div class="field" th:if="${form.id != null}">
+                    <label for="status">信息状态</label>
+                    <select id="status" th:field="*{status}">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}">待认领</option>
+                    </select>
+                    <p class="muted small" style="margin-top:6px;">找到失主后可改为「已认领」，不再需要时改为「已关闭」</p>
+                </div>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('description')} ? 'has-error' : ''">
+                <label for="description">物品描述</label>
+                <textarea id="description" th:field="*{description}"
+                          placeholder="颜色、品牌、外观特征、内部物品等，便于核实归属"></textarea>
+                <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">错误</p>
+            </div>
+
+            <div class="form-grid">
+                <div class="field" th:classappend="${#fields.hasErrors('contactName')} ? 'has-error' : ''">
+                    <label for="contactName">联系人 <span class="req">*</span></label>
+                    <input type="text" id="contactName" th:field="*{contactName}" placeholder="你的姓名"/>
+                    <p class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}">错误</p>
+                </div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('contactPhone')} ? 'has-error' : ''">
+                    <label for="contactPhone">联系电话 <span class="req">*</span></label>
+                    <input type="tel" id="contactPhone" th:field="*{contactPhone}" placeholder="11 位手机号"/>
+                    <p class="field-error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}">错误</p>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn btn-ghost" th:href="@{/items}">取消</a>
+                <button class="btn btn-primary" type="submit" id="submit-item"
+                        th:text="${form.id == null ? '确认发布' : '保存修改'}">确认发布</button>
+            </div>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

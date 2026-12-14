@@ -1,0 +1,30 @@
+# =====================================================================
+#  兜底演示模式（profile=demo）
+#  仅当本机无法启动 MySQL（例如运行环境不允许写磁盘目录）时使用：
+#  数据放在内存数据库里，页面功能完全可用，但重启后数据不保留。
+#  正式演示请使用默认 profile（MySQL 8）。
+# =====================================================================
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:campus_lost_found;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: false
+    open-in-view: false
+
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+
+logging:
+  level:
+    root: warn
+    com.campus.lostfound: info

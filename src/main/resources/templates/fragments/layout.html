@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--
+  公共片段（Thymeleaf Fragment）：
+  head / navbar / footer / alerts / card / pagination
+  各页面通过 th:replace 引用，保证全站导航与页脚风格统一。
+-->
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="|${pageTitle} · 校园失物招领平台|">校园失物招领平台</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- 顶部导航栏 -->
+<header th:fragment="navbar(active)" class="site-header">
+    <div class="nav-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-logo">🔎</span>
+            <span class="brand-text">
+                校园失物招领
+                <small>Lost &amp; Found</small>
+            </span>
+        </a>
+        <nav class="nav-links">
+            <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active' : ''">首页</a>
+            <a th:href="@{/items}" th:classappend="${active == 'items'} ? 'active' : ''">全部信息</a>
+            <a th:href="@{/items(itemType='LOST')}" th:classappend="${active == 'lost'} ? 'active' : ''">寻物启事</a>
+            <a th:href="@{/items(itemType='FOUND')}" th:classappend="${active == 'found'} ? 'active' : ''">失物招领</a>
+            <a th:href="@{/stats}" th:classappend="${active == 'stats'} ? 'active' : ''">数据统计</a>
+            <th:block th:if="${loginUser != null}">
+                <a th:href="@{/my/items}" th:classappend="${active == 'my'} ? 'active' : ''">我的发布</a>
+                <a th:href="@{/my/claims}" th:classappend="${active == 'claims'} ? 'active' : ''">我的认领</a>
+                <a th:href="@{/my/received}" th:classappend="${active == 'received'} ? 'active' : ''">收到的申请</a>
+            </th:block>
+        </nav>
+        <div class="nav-user">
+            <th:block th:if="${loginUser == null}">
+                <a class="btn btn-ghost btn-sm" th:href="@{/login}">登录</a>
+                <a class="btn btn-primary btn-sm" th:href="@{/register}">注册</a>
+            </th:block>
+            <th:block th:if="${loginUser != null}">
+                <span class="user-chip" th:text="|${loginUser.realName} · ${loginUser.roleLabel}|">张三 · 普通用户</span>
+                <a class="btn btn-primary btn-sm" th:href="@{/items/new}">+ 发布信息</a>
+                <form class="inline-form" th:action="@{/logout}" method="post">
+                    <button class="btn btn-ghost btn-sm" type="submit">退出</button>
+                </form>
+            </th:block>
+        </div>
+    </div>
+</header>
+
+<!-- 提示信息 -->
+<div th:fragment="alerts">
+    <div class="alert alert-success" th:if="${msg}" th:text="${msg}">操作成功</div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">操作失败</div>
+</div>
+
+<!-- 页脚 -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="footer-inner">
+        <p>校园失物招领平台 · 让好心的归还更快一些</p>
+        <p class="credit">
+            <span class="credit-item">👤 陶磊</span>
+            <span class="credit-item">学号 20242122200</span>
+            <span class="credit-item">JavaEE 企业级开发 · 期中考核项目</span>
+        </p>
+        <p class="tech">Spring Boot 4.1.1 · Java 21 · MySQL 8 · Thymeleaf</p>
+    </div>
+</footer>
+
+<!-- 信息卡片 -->
+<article th:fragment="card(item)" class="item-card">
+    <a class="card-link" th:href="@{/items/{id}(id=${item.id})}">
+        <div class="card-top">
+            <span class="badge" th:classappend="|badge-${item.itemType.code}|" th:text="${item.itemType.label}">失物招领</span>
+            <span class="badge" th:classappend="|status-${item.status.code}|" th:text="${item.status.label}">待认领</span>
+        </div>
+        <h3 class="card-title" th:text="${item.title}">信息标题</h3>
+        <p class="card-desc" th:text="${item.summary}">描述</p>
+        <ul class="card-meta">
+            <li><span th:text="${item.category.icon}">📦</span><span th:text="${item.category.name}">分类</span></li>
+            <li><span>📍</span><span th:text="${item.location}">地点</span></li>
+            <li><span>🕒</span><span th:text="${#temporals.format(item.happenTime, 'yyyy-MM-dd HH:mm')}">时间</span></li>
+        </ul>
+    </a>
+    <div class="card-foot">
+        <span class="muted" th:text="|${item.publisher.realName} 发布|">发布者</span>
+        <a class="link" th:href="@{/items/{id}(id=${item.id})}">查看详情 →</a>
+    </div>
+</article>
+
+</body>
+</html>

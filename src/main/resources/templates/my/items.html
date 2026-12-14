@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('我的发布')}"></head>
+<body>
+<section th:replace="~{fragments/layout :: navbar('my')}"></section>
+
+<main class="container page">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">我的发布</h1>
+            <p class="page-subtitle">共 <b th:text="${page.totalElements}">0</b> 条信息，可随时修改或删除</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/items/new}">+ 发布新信息</a>
+    </div>
+
+    <section class="panel" th:if="${!#lists.isEmpty(page.content)}">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>标题</th>
+                    <th>类型</th>
+                    <th>分类</th>
+                    <th>地点</th>
+                    <th>状态</th>
+                    <th>发布时间</th>
+                    <th style="width:200px;">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${page.content}">
+                    <td>
+                        <a class="cell-title" th:href="@{/items/{id}(id=${item.id})}" th:text="${item.title}">标题</a>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="|badge-${item.itemType.code}|"
+                              th:text="${item.itemType.label}">类型</span>
+                    </td>
+                    <td th:text="|${item.category.icon} ${item.category.name}|">分类</td>
+                    <td th:text="${item.location}">地点</td>
+                    <td>
+                        <span class="badge" th:classappend="|status-${item.status.code}|"
+                              th:text="${item.status.label}">状态</span>
+                    </td>
+                    <td th:text="${#temporals.format(item.createdAt, 'yyyy-MM-dd HH:mm')}">时间</td>
+                    <td>
+                        <div class="td-actions">
+                            <a class="btn btn-ghost btn-icon" th:href="@{/items/{id}(id=${item.id})}">查看</a>
+                            <a class="btn btn-ghost btn-icon" th:href="@{/items/{id}/edit(id=${item.id})}">编辑</a>
+                            <form th:action="@{/items/{id}/delete(id=${item.id})}" method="post"
+                                  onsubmit="return confirm('确定要删除这条信息吗？删除后不可恢复。');">
+                                <button class="btn btn-danger btn-icon" type="submit">删除</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" th:if="${#lists.isEmpty(page.content)}">
+        <div class="card-body empty">
+            <div class="empty-icon">📝</div>
+            <p>你还没有发布过失物招领信息</p>
+            <a class="btn btn-primary btn-sm" th:href="@{/items/new}">立即发布</a>
+        </div>
+    </section>
+
+    <nav class="pagination" th:if="${page.totalPages > 1}"
+         th:with="cur=${page.number + 1}, s=${page.number + 1 - 2 < 1 ? 1 : page.number + 1 - 2},
+                  e=${page.number + 1 + 2 > page.totalPages ? page.totalPages : page.number + 1 + 2}">
+        <a th:if="${page.hasPrevious()}" th:href="@{/my/items(page=${page.number})}">上一页</a>
+        <span th:unless="${page.hasPrevious()}" class="disabled">上一页</span>
+        <a th:each="i : ${#numbers.sequence(s, e)}" th:text="${i}"
+           th:classappend="${i == cur ? 'current' : ''}" th:href="@{/my/items(page=${i})}">1</a>
+        <a th:if="${page.hasNext()}" th:href="@{/my/items(page=${page.number + 2})}">下一页</a>
+        <span th:unless="${page.hasNext()}" class="disabled">下一页</span>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

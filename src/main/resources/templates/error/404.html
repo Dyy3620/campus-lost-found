@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('页面不存在')}"></head>
+<body>
+<section th:replace="~{fragments/layout :: navbar('')}"></section>
+
+<main class="container">
+    <div class="error-wrap">
+        <div class="error-icon">🧭</div>
+        <h1>页面不存在</h1>
+        <p class="error-msg">你访问的地址可能已被删除，或者从来没有存在过。</p>
+        <div class="error-path" th:text="${path != null ? path : ''}">/path</div>
+        <div>
+            <a class="btn btn-primary" th:href="@{/}">返回首页</a>
+            <a class="btn btn-ghost" th:href="@{/items}">浏览失物招领</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

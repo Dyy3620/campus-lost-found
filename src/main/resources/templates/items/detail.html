@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('信息详情')}"></head>
+<body>
+<section th:replace="~{fragments/layout :: navbar('items')}"></section>
+
+<main class="container page">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">信息详情</h1>
+            <p class="page-subtitle">
+                <a th:href="@{/items}">← 返回列表</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <!-- 左侧：信息主体 -->
+        <section class="panel">
+            <div class="panel-body">
+                <div class="card-top">
+                    <span class="badge" th:classappend="|badge-${item.itemType.code}|"
+                          th:text="${item.itemType.label}">失物招领</span>
+                    <span class="badge" th:classappend="|status-${item.status.code}|"
+                          th:text="${item.status.label}">待认领</span>
+                    <span class="badge" th:classappend="'badge-found'"
+                          th:text="|${item.category.icon} ${item.category.name}|">分类</span>
+                </div>
+
+                <h2 class="detail-title" th:text="${item.title}">信息标题</h2>
+                <p class="muted small" th:text="${item.itemType.description}">类型说明</p>
+
+                <div class="detail-desc" th:text="${item.description != null and !item.description.isBlank() ? item.description : '发布者没有填写更多描述'}">描述</div>
+
+                <dl class="detail-meta">
+                    <div class="meta-item">
+                        <dt>丢失 / 拾取时间</dt>
+                        <dd th:text="${#temporals.format(item.happenTime, 'yyyy 年 MM 月 dd 日 HH:mm')}">-</dd>
+                    </div>
+                    <div class="meta-item">
+                        <dt>丢失 / 拾取地点</dt>
+                        <dd th:text="${item.location}">-</dd>
+                    </div>
+                    <div class="meta-item">
+                        <dt>发布者</dt>
+                        <dd th:text="${item.publisher.realName}">-</dd>
+                    </div>
+                    <div class="meta-item">
+                        <dt>发布时间</dt>
+                        <dd th:text="${#temporals.format(item.createdAt, 'yyyy-MM-dd HH:mm')}">-</dd>
+                    </div>
+                    <div class="meta-item">
+                        <dt>最后修改</dt>
+                        <dd th:text="${#temporals.format(item.updatedAt, 'yyyy-MM-dd HH:mm')}">-</dd>
+                    </div>
+                    <div class="meta-item">
+                        <dt>信息编号</dt>
+                        <dd th:text="${'#' + item.id}">#1</dd>
+                    </div>
+                </dl>
+
+                <!-- 发布者操作区 -->
+                <div class="detail-actions" th:if="${owner}">
+                    <a class="btn btn-primary btn-sm" th:href="@{/items/{id}/edit(id=${item.id})}">编辑信息</a>
+                    <form th:action="@{/items/{id}/delete(id=${item.id})}" method="post"
+                          onsubmit="return confirm('确定要删除这条信息吗？删除后不可恢复。');">
+                        <button class="btn btn-danger btn-sm" type="submit">删除信息</button>
+                    </form>
+                    <span class="muted small">你是这条信息的发布者，可以修改或删除它。</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右侧：联系方式 + 认领 -->
+        <aside>
+            <section class="panel contact-card" style="margin-bottom:18px;">
+                <div class="panel-head">
+                    <span class="panel-title">联系发布者</span>
+                </div>
+                <div class="panel-body">
+                    <p class="muted small">如果你认识这件物品，请直接联系发布者</p>
+                    <div class="contact-line">
+                        <span>👤</span>
+                        <span th:text="${item.contactName}">联系人</span>
+                    </div>
+                    <div class="contact-line">
+                        <span>📞</span>
+                        <span th:text="${item.contactPhone}">电话</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 认领申请表单 -->
+            <section class="panel" th:if="${loginUser != null and !owner and item.published and !applied}">
+                <div class="panel-head">
+                    <span class="panel-title">提交认领申请</span>
+                </div>
+                <div class="panel-body">
+                    <form th:action="@{/items/{id}/claims(id=${item.id})}" method="post" th:object="${claimForm}">
+                        <div class="field">
+                            <label for="message">认领说明 <span class="req">*</span></label>
+                            <textarea id="message" th:field="*{message}"
+                                      placeholder="请说明物品特征、如何证明是你的，方便发布者确认"></textarea>
+                        </div>
+                        <button class="btn btn-primary btn-block" type="submit">提交申请</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="panel" th:if="${loginUser == null}">
+                <div class="panel-body">
+                    <p class="muted small">登录后可以提交认领申请</p>
+                    <a class="btn btn-primary btn-sm" th:href="@{/login(redirect=${'/items/' + item.id})}">去登录</a>
+                </div>
+            </section>
+
+            <section class="panel" th:if="${loginUser != null and applied}">
+                <div class="panel-body">
+                    <p class="alert alert-info" style="margin:0;">你已经提交过认领申请，请等待发布者处理。</p>
+                    <a class="btn btn-ghost btn-sm" style="margin-top:12px;" th:href="@{/my/claims}">查看我的认领</a>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <!-- 发布者可见：该信息的认领申请列表 -->
+    <section class="panel" style="margin-top:22px;" th:if="${owner}">
+        <div class="panel-head">
+            <span class="panel-title">收到的认领申请</span>
+            <span class="muted small" th:text="|共 ${#lists.size(claims)} 条|">共 0 条</span>
+        </div>
+        <div class="panel-body">
+            <div class="claim-list" th:if="${!#lists.isEmpty(claims)}">
+                <div class="claim-item" th:each="c : ${claims}">
+                    <div class="claim-head">
+                        <span class="claim-user" th:text="|${c.applicant.realName}（${c.applicant.phone}）|">申请人</span>
+                        <span class="badge" th:classappend="|status-${c.status.code}|" th:text="${c.status.label}">待处理</span>
+                    </div>
+                    <p class="claim-msg" th:text="${c.message}">申请说明</p>
+                    <div class="claim-foot">
+                        <span class="muted small" th:text="|提交于 ${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm')}|">时间</span>
+                        <div class="td-actions" th:if="${c.pending}">
+                            <form th:action="@{/claims/{id}/handle(id=${c.id})}" method="post">
+                                <input type="hidden" name="approve" value="true"/>
+                                <input type="hidden" name="itemId" th:value="${item.id}"/>
+                                <button class="btn btn-success btn-sm" type="submit">通过</button>
+                            </form>
+                            <form th:action="@{/claims/{id}/handle(id=${c.id})}" method="post">
+                                <input type="hidden" name="approve" value="false"/>
+                                <input type="hidden" name="itemId" th:value="${item.id}"/>
+                                <button class="btn btn-danger btn-sm" type="submit">拒绝</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(claims)}">
+                <div class="empty-icon">📨</div>
+                <p>还没有人提交认领申请</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

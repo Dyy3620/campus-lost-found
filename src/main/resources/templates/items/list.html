@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('失物招领信息')}"></head>
+<body>
+<section th:replace="~{fragments/layout :: navbar('items')}"></section>
+
+<main class="container page">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">失物招领信息</h1>
+            <p class="page-subtitle">
+                共 <b th:text="${page.totalElements}">0</b> 条信息
+                <span th:if="${query.filtered}" class="muted">（已按条件筛选）</span>
+            </p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/items/new}">+ 发布信息</a>
+    </div>
+
+    <!-- 条件查询 -->
+    <form class="filter-bar" th:action="@{/items}" method="get">
+        <div class="filter-row">
+            <div class="field">
+                <label for="keyword">关键词</label>
+                <input type="search" id="keyword" name="keyword" th:value="${query.keyword}"
+                       placeholder="搜索标题 / 地点 / 描述">
+            </div>
+            <div class="field">
+                <label for="itemType">信息类型</label>
+                <select id="itemType" name="itemType">
+                    <option value="">全部类型</option>
+                    <option th:each="t : ${itemTypes}" th:value="${t}" th:text="${t.label}"
+                            th:selected="${query.itemType == t}">寻物启事</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="categoryId">物品分类</label>
+                <select id="categoryId" name="categoryId">
+                    <option value="">全部分类</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}"
+                            th:text="|${c.icon} ${c.name}|" th:selected="${query.categoryId == c.id}">分类</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="status">状态</label>
+                <select id="status" name="status">
+                    <option value="">全部状态</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"
+                            th:selected="${query.status == s}">待认领</option>
+                </select>
+            </div>
+            <div class="field" style="display:flex; gap:8px;">
+                <button class="btn btn-primary" type="submit">查询</button>
+                <a class="btn btn-ghost" th:href="@{/items}">重置</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- 信息列表 -->
+    <div class="item-grid" th:if="${!#lists.isEmpty(page.content)}">
+        <th:block th:each="item : ${page.content}">
+            <article th:replace="~{fragments/layout :: card(${item})}"></article>
+        </th:block>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(page.content)}">
+        <div class="card-body empty">
+            <div class="empty-icon">🔍</div>
+            <p>没有找到符合条件的信息，换个关键词试试</p>
+            <a class="btn btn-ghost btn-sm" th:href="@{/items}">清空筛选条件</a>
+        </div>
+    </div>
+
+    <!-- 分页 -->
+    <nav class="pagination" th:if="${page.totalPages > 1}"
+         th:with="cur=${page.number + 1}, s=${page.number + 1 - 2 < 1 ? 1 : page.number + 1 - 2},
+                  e=${page.number + 1 + 2 > page.totalPages ? page.totalPages : page.number + 1 + 2}">
+        <a th:if="${page.hasPrevious()}"
+           th:href="@{/items(keyword=${query.keyword},itemType=${query.itemType},categoryId=${query.categoryId},status=${query.status},page=${page.number},size=${query.size})}">上一页</a>
+        <span th:unless="${page.hasPrevious()}" class="disabled">上一页</span>
+
+        <a th:each="i : ${#numbers.sequence(s, e)}" th:text="${i}"
+           th:classappend="${i == cur ? 'current' : ''}"
+           th:href="@{/items(keyword=${query.keyword},itemType=${query.itemType},categoryId=${query.categoryId},status=${query.status},page=${i},size=${query.size})}">1</a>
+
+        <a th:if="${page.hasNext()}"
+           th:href="@{/items(keyword=${query.keyword},itemType=${query.itemType},categoryId=${query.categoryId},status=${query.status},page=${page.number + 2},size=${query.size})}">下一页</a>
+        <span th:unless="${page.hasNext()}" class="disabled">下一页</span>
+    </nav>
+    <p class="page-info" th:if="${page.totalPages > 1}"
+       th:text="|第 ${page.number + 1} / ${page.totalPages} 页，每页 ${page.size} 条|">第 1 / 1 页</p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('我的认领')}"></head>
+<body>
+<section th:replace="~{fragments/layout :: navbar('claims')}"></section>
+
+<main class="container page">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">我的认领</h1>
+            <p class="page-subtitle">共 <b th:text="${page.totalElements}">0</b> 条认领申请记录</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/items}">去浏览信息</a>
+    </div>
+
+    <section class="panel" th:if="${!#lists.isEmpty(page.content)}">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>申请的物品</th>
+                    <th>申请说明</th>
+                    <th>发布者</th>
+                    <th>状态</th>
+                    <th>提交时间</th>
+                    <th>处理时间</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${page.content}">
+                    <td>
+                        <a class="cell-title" th:href="@{/items/{id}(id=${c.item.id})}" th:text="${c.item.title}">标题</a>
+                    </td>
+                    <td th:text="${c.message}">说明</td>
+                    <td th:text="${c.item.publisher.realName}">发布者</td>
+                    <td>
+                        <span class="badge" th:classappend="|status-${c.status.code}|" th:text="${c.status.label}">状态</span>
+                    </td>
+                    <td th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm')}">时间</td>
+                    <td th:text="${c.handledAt != null ? #temporals.format(c.handledAt, 'yyyy-MM-dd HH:mm') : '—'}">—</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" th:if="${#lists.isEmpty(page.content)}">
+        <div class="card-body empty">
+            <div class="empty-icon">🙋</div>
+            <p>你还没有提交过认领申请</p>
+            <a class="btn btn-primary btn-sm" th:href="@{/items}">去看看有没有你的东西</a>
+        </div>
+    </section>
+
+    <nav class="pagination" th:if="${page.totalPages > 1}"
+         th:with="cur=${page.number + 1}, s=${page.number + 1 - 2 < 1 ? 1 : page.number + 1 - 2},
+                  e=${page.number + 1 + 2 > page.totalPages ? page.totalPages : page.number + 1 + 2}">
+        <a th:if="${page.hasPrevious()}" th:href="@{/my/claims(page=${page.number})}">上一页</a>
+        <span th:unless="${page.hasPrevious()}" class="disabled">上一页</span>
+        <a th:each="i : ${#numbers.sequence(s, e)}" th:text="${i}"
+           th:classappend="${i == cur ? 'current' : ''}" th:href="@{/my/claims(page=${i})}">1</a>
+        <a th:if="${page.hasNext()}" th:href="@{/my/claims(page=${page.number + 2})}">下一页</a>
+        <span th:unless="${page.hasNext()}" class="disabled">下一页</span>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

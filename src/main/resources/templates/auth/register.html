@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('注册')}"></head>
+<body>
+<section th:replace="~{fragments/layout :: navbar('')}"></section>
+
+<main class="auth-wrap">
+    <div class="auth-card">
+        <h1 class="auth-title">注册新账号</h1>
+        <p class="auth-sub">填写校园信息，方便他人联系你归还物品</p>
+
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">错误</div>
+
+        <form th:action="@{/register}" method="post" th:object="${registerForm}">
+            <div class="field" th:classappend="${#fields.hasErrors('username')} ? 'has-error' : ''">
+                <label for="username">登录账号</label>
+                <input type="text" id="username" th:field="*{username}" placeholder="3-20 位字母、数字或下划线"
+                       autocomplete="username"/>
+                <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">错误</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('realName')} ? 'has-error' : ''">
+                <label for="realName">真实姓名</label>
+                <input type="text" id="realName" th:field="*{realName}" placeholder="用于展示发布者姓名"/>
+                <p class="field-error" th:if="${#fields.hasErrors('realName')}" th:errors="*{realName}">错误</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('phone')} ? 'has-error' : ''">
+                <label for="phone">手机号</label>
+                <input type="tel" id="phone" th:field="*{phone}" placeholder="11 位手机号"/>
+                <p class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">错误</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'has-error' : ''">
+                <label for="password">密码</label>
+                <input type="password" id="password" th:field="*{password}" placeholder="6-30 位" autocomplete="new-password"/>
+                <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">错误</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('confirmPassword')} ? 'has-error' : ''">
+                <label for="confirmPassword">确认密码</label>
+                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" placeholder="再次输入密码"
+                       autocomplete="new-password"/>
+                <p class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">错误</p>
+            </div>
+
+            <button class="btn btn-primary btn-block" type="submit">注册并登录</button>
+        </form>
+
+        <div class="auth-foot">
+            已有账号？<a th:href="@{/login}">返回登录</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
